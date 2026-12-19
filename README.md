@@ -56,6 +56,10 @@ source 下是一个基于 artemis 的文字冒险游戏，我希望使用 /andro
 
 ## 快速开始
 
+仓库提供两个入口，行为一致：Windows 用 PowerShell，Linux / macOS 用 bash。
+
+### Windows（PowerShell 5.1+）
+
 ```powershell
 ./scripts/init-agents-repo.ps1 -Path D:/project/newrepo
 ```
@@ -71,6 +75,20 @@ source 下是一个基于 artemis 的文字冒险游戏，我希望使用 /andro
 ```powershell
 powershell -ExecutionPolicy Bypass -File ./scripts/init-agents-repo.ps1 -Path D:/project/newrepo
 ```
+
+### Linux / macOS（bash 3.2+）
+
+```bash
+./scripts/init-agents-repo.sh -p ../newrepo
+```
+
+交互式运行会逐阶段确认。无人值守：
+
+```bash
+./scripts/init-agents-repo.sh -p ../newrepo --force --no-confirm
+```
+
+bash 版不依赖 PowerShell，macOS 自带的 bash 3.2 即可运行，写入结果与 Windows 版一致。
 
 ## 生成什么
 
@@ -129,19 +147,24 @@ Blocked by: 01, 02
 | 7 | git 初始化 | `git init -b main`，并实际验证忽略规则生效 |
 | 8 | 首次提交 | 只提交常驻配置，`.scratch/` 与 `tmp/` 留在库外 |
 
+bash 版把第 3–5 阶段合并为「写配置文档」、第 7–8 阶段合并为「git 初始化与首次提交」，共 5 个执行阶段；最终写盘结果与上表一致。
+
 ## 参数
 
-| 参数 | 说明 |
-| --- | --- |
-| `-Path` | 目标目录，默认当前目录，不存在会创建 |
-| `-Force` | 覆盖已存在文件，不再逐个询问 |
-| `-SkipCommit` | 跳过首次 git 提交 |
-| `-NoConfirm` | 不询问任何确认，采用默认答案 |
-| `-NoBanner` | 跳过开场横幅 |
+两个版本参数对照：
+
+| 作用 | PowerShell | bash |
+| --- | --- | --- |
+| 目标目录 | `-Path D:/p/newrepo` | `-p ../newrepo` |
+| 覆盖已存在的文件 | `-Force` | `--force` |
+| 跳过首次 git 提交 | `-SkipCommit` | `--skip-commit` |
+| 不询问任何确认 | `-NoConfirm` | `--no-confirm` |
+| 跳过开场横幅 | `-NoBanner` | `--no-banner` |
+| 显示帮助 | `Get-Help ./scripts/init-agents-repo.ps1` | `--help` |
 
 ## 说明
 
 - 脚本是幂等的。重跑不会重复造轮子，已存在的文件默认保留。
-- 脚本落盘为 UTF-8 with BOM，Windows PowerShell 5.1 与 PowerShell 7 都能正确显示中文。
-- 生成内容与手工初始化逐字节一致，不使用模板占位符。固化即资产，参数化会让人每次都要重新纠结。
-- 需要 Git 与 PowerShell 5.1 以上。没有 `gh` 也能用，只是不会自动建远端仓库。
+- 写入的文件统一 UTF-8 编码；换行随源文件（Windows 版 CRLF、bash 版 LF）。
+- 生成内容与手工初始化一致，不使用模板占位符；两版正文内容相同，仅换行符随平台。固化即资产，参数化会让人每次都要重新纠结。
+- 需要 Git；Windows 版还需 PowerShell 5.1 以上，bash 版需 bash 3.2 以上（macOS 自带即可）。没有 `gh` 也能用，只是不会自动建远端仓库。
